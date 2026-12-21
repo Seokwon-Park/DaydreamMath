@@ -12,19 +12,19 @@ namespace Daydream
 	template<typename T>
 	inline Vector<4, T> operator*(const Vector<4, T>& _vec, const Matrix<4, 4, T>& _mat)
 	{
-		// 1. Çà·ÄÀÇ 4°³ Çà(Row)À» ¸ğµÎ ·Îµå
+		// 1. í–‰ë ¬ì˜ 4ê°œ í–‰(Row)ì„ ëª¨ë‘ ë¡œë“œ
 		SIMDRegister row0 = SIMD::LoadUnaligned(_mat[0]);
 		SIMDRegister row1 = SIMD::LoadUnaligned(_mat[1]);
 		SIMDRegister row2 = SIMD::LoadUnaligned(_mat[2]);
 		SIMDRegister row3 = SIMD::LoadUnaligned(_mat[3]);
 
-		// 2. º¤ÅÍÀÇ °¢ ¼ººĞ(x, y, z, w)À¸·Î Çà·ÄÀÇ ÇàÀ» ½ºÄÉÀÏ¸µÇØ¼­ ´Ù ´õÇÏ±â
+		// 2. ë²¡í„°ì˜ ê° ì„±ë¶„(x, y, z, w)ìœ¼ë¡œ í–‰ë ¬ì˜ í–‰ì„ ìŠ¤ì¼€ì¼ë§í•´ì„œ ë‹¤ ë”í•˜ê¸°
 		SIMDRegister res = SIMD::Mul(SIMD::SplatX(_vec.reg), row0);
 		res = SIMD::MultiplyAdd(SIMD::SplatY(_vec.reg), row1, res);
 		res = SIMD::MultiplyAdd(SIMD::SplatZ(_vec.reg), row2, res);
 		res = SIMD::MultiplyAdd(SIMD::SplatW(_vec.reg), row3, res);
 
-		// 3. °á°ú¸¦ Vector¿¡ ´ã¾Æ¼­ ¹İÈ¯
+		// 3. ê²°ê³¼ë¥¼ Vectorì— ë‹´ì•„ì„œ ë°˜í™˜
 		Vector<4, T> result;
 		SIMD::StoreUnaligned(result.values, res);
 		return result;
@@ -38,7 +38,7 @@ namespace Daydream
 		T m20 = mat[2][0], m21 = mat[2][1], m22 = mat[2][2], m23 = mat[2][3];
 		T m30 = mat[3][0], m31 = mat[3][1], m32 = mat[3][2], m33 = mat[3][3];
 
-		// 2. 2x2 ºÎºĞ Çà·Ä½Ä(Sub-determinants)µé Ä³½Ì
+		// 2. 2x2 ë¶€ë¶„ í–‰ë ¬ì‹(Sub-determinants)ë“¤ ìºì‹±
 		T coef00 = m22 * m33 - m32 * m23;
 		T coef02 = m12 * m33 - m32 * m13;
 		T coef03 = m12 * m23 - m22 * m13;
@@ -63,7 +63,7 @@ namespace Daydream
 		T coef22 = m10 * m31 - m30 * m11;
 		T coef23 = m10 * m21 - m20 * m11;
 
-		// 3. ¼ö¹İ Çà·Ä(Adjugate Matrix)ÀÇ °¢ ¼ººĞÀ» ±¸ÇÔ (µ¿½Ã¿¡ Çà°ú ¿­ÀÌ ¹Ù²î´Â Transpose È¿°ú Æ÷ÇÔ)
+		// 3. ìˆ˜ë°˜ í–‰ë ¬(Adjugate Matrix)ì˜ ê° ì„±ë¶„ì„ êµ¬í•¨ (ë™ì‹œì— í–‰ê³¼ ì—´ì´ ë°”ë€ŒëŠ” Transpose íš¨ê³¼ í¬í•¨)
 		Vector<4, T> fac0(coef00, coef00, coef02, coef03);
 		Vector<4, T> fac1(coef04, coef04, coef06, coef07);
 		Vector<4, T> fac2(coef08, coef08, coef10, coef11);
@@ -96,18 +96,18 @@ namespace Daydream
 			vec1.z * fac4.z - vec0.z * fac2.z - vec2.z * fac5.z,
 			vec0.w * fac2.w - vec1.w * fac4.w + vec2.w * fac5.w);
 
-		// ÀüÃ¼ Çà·Ä½Ä(Determinant) °è»ê
+		// ì „ì²´ í–‰ë ¬ì‹(Determinant) ê³„ì‚°
 		Vector<4, T> row0(inv0.x, inv1.x, inv2.x, inv3.x);
 		Vector<4, T> dot0(m00 * row0.x, m01 * row0.y, m02 * row0.z, m03 * row0.w);
 		T det = dot0.x + dot0.y + dot0.z + dot0.w;
 
-		// ¿ªÇà·ÄÀÌ Á¸ÀçÇÏÁö ¾Ê´Â °æ¿ì(det == 0) ¹æ¾î ·ÎÁ÷
+		// ì—­í–‰ë ¬ì´ ì¡´ì¬í•˜ì§€ ì•ŠëŠ” ê²½ìš°(det == 0) ë°©ì–´ ë¡œì§
 		if (std::abs(det) <= static_cast<T>(1e-6))
 		{
-			return Matrix<4, 4, T>::Identity(); //½ÇÆĞ½Ã ´ÜÀ§Çà·Ä ¸®ÅÏ
+			return Matrix<4, 4, T>::Identity(); //ì‹¤íŒ¨ì‹œ ë‹¨ìœ„í–‰ë ¬ ë¦¬í„´
 		}
 		
-		//  °¢ ¿ø¼Ò¸¦ Çà·Ä½ÄÀ¸·Î ³ª´©¾î ÃÖÁ¾ ¿ªÇà·ÄÀ» ¿Ï¼º
+		//  ê° ì›ì†Œë¥¼ í–‰ë ¬ì‹ìœ¼ë¡œ ë‚˜ëˆ„ì–´ ìµœì¢… ì—­í–‰ë ¬ì„ ì™„ì„±
 		T invDet = static_cast<T>(1.0) / det;
 		Matrix<4, 4, T> result;
 
@@ -133,7 +133,7 @@ namespace Daydream
 		return Vector<3, T>(x * invW, y * invW, z * invW);
 	}
 
-	// [Direction * M] ¹æÇâ º¯È¯ (w = 0.0 À¸·Î Ãë±ŞÇÏ¿© ÀÌµ¿°ªÀÌ ¹«½ÃµÊ)
+	// [Direction * M] ë°©í–¥ ë³€í™˜ (w = 0.0 ìœ¼ë¡œ ì·¨ê¸‰í•˜ì—¬ ì´ë™ê°’ì´ ë¬´ì‹œë¨)
 	template<typename T>
 	inline Vector<3, T> Matrix<4, 4, T>::TransformDirection(const Vector<3, T>& _dir, const Matrix<4, 4, T>& _mat)
 	{
@@ -148,7 +148,7 @@ namespace Daydream
 	inline Matrix<4, 4, T> Matrix<4, 4, T>::CreateTranslation(const Vector<3, T>& _translation)
 	{
 		Matrix<4, 4, T> mat = Matrix<4, 4, T>::Identity();
-		mat[3][0] = _translation.x; // 4¹øÂ° ÇàÀ¸·Î ÀÌµ¿
+		mat[3][0] = _translation.x; // 4ë²ˆì§¸ í–‰ìœ¼ë¡œ ì´ë™
 		mat[3][1] = _translation.y;
 		mat[3][2] = _translation.z;
 		return mat;
@@ -168,14 +168,14 @@ namespace Daydream
 		mat[1][1] = 1 - 2 * (xx + zz);
 		mat[2][2] = 1 - 2 * (xx + yy);
 
-		mat[0][1] = 2 * (xy + zw); // ±âÁ¸¿£ - ¿´À½
-		mat[1][0] = 2 * (xy - zw); // ±âÁ¸¿£ + ¿´À½
+		mat[0][1] = 2 * (xy + zw); // ê¸°ì¡´ì—” - ì˜€ìŒ
+		mat[1][0] = 2 * (xy - zw); // ê¸°ì¡´ì—” + ì˜€ìŒ
 
-		mat[0][2] = 2 * (xz - yw); // ±âÁ¸¿£ + ¿´À½
-		mat[2][0] = 2 * (xz + yw); // ±âÁ¸¿£ - ¿´À½
+		mat[0][2] = 2 * (xz - yw); // ê¸°ì¡´ì—” + ì˜€ìŒ
+		mat[2][0] = 2 * (xz + yw); // ê¸°ì¡´ì—” - ì˜€ìŒ
 
-		mat[1][2] = 2 * (yz + xw); // ±âÁ¸¿£ - ¿´À½
-		mat[2][1] = 2 * (yz - xw); // ±âÁ¸¿£ + ¿´À½
+		mat[1][2] = 2 * (yz + xw); // ê¸°ì¡´ì—” - ì˜€ìŒ
+		mat[2][1] = 2 * (yz - xw); // ê¸°ì¡´ì—” + ì˜€ìŒ
 
 		return mat;
 	}
@@ -199,12 +199,12 @@ namespace Daydream
 
 		Matrix<4, 4, T> mat = Matrix<4, 4, T>::Identity();
 
-		// Row-Vector(v * M) ±âÁØ 
+		// Row-Vector(v * M) ê¸°ì¤€ 
 		mat[0][0] = Right.x; mat[0][1] = Up.x; mat[0][2] = Look.x;
 		mat[1][0] = Right.y; mat[1][1] = Up.y; mat[1][2] = Look.y;
 		mat[2][0] = Right.z; mat[2][1] = Up.z; mat[2][2] = Look.z;
 
-		// ÀÌµ¿(Translation) µ¥ÀÌÅÍ
+		// ì´ë™(Translation) ë°ì´í„°
 		mat[3][0] = -Vector<3, T>::Dot(Right, _eye);
 		mat[3][1] = -Vector<3, T>::Dot(Up, _eye);
 		mat[3][2] = -Vector<3, T>::Dot(Look, _eye);
@@ -222,7 +222,7 @@ namespace Daydream
 		mat[1][1] = static_cast<T>(1) / tanHalfFovy;
 		mat[2][2] = _far / (_far - _near);
 
-		// ÀÌ µÎ °ªÀÇ À§Ä¡¸¦ ¸Â¹Ù²Ş!
+		// ì´ ë‘ ê°’ì˜ ìœ„ì¹˜ë¥¼ ë§ë°”ê¿ˆ!
 		mat[2][3] = static_cast<T>(1);
 		mat[3][2] = -(_far * _near) / (_far - _near);
 
@@ -244,7 +244,7 @@ namespace Daydream
 		mat[1][1] = static_cast<T>(2.0) / height;
 		mat[2][2] = static_cast<T>(2.0) / depth;
 
-		// ÀÌµ¿ µ¥ÀÌÅÍ 4¹øÂ° Çà(Row)À¸·Î ÀÌµ¿
+		// ì´ë™ ë°ì´í„° 4ë²ˆì§¸ í–‰(Row)ìœ¼ë¡œ ì´ë™
 		mat[3][0] = -(_right + _left) / width;
 		mat[3][1] = -(_top + _bottom) / height;
 		mat[3][2] = -(_far + _near) / depth;
@@ -256,11 +256,11 @@ namespace Daydream
 	template <typename T>
 	inline Matrix<4, 4, T> Matrix<4, 4, T>::CreateOrthographicLH(T _width, T _height, T _near, T _far)
 	{
-		// Áß½É(0,0)À» ±âÁØÀ¸·Î ÁÂ¿ì/»óÇÏ¸¦ Àı¹İ¾¿ Âõ¾î¼­ ÄÚ¾î ÇÔ¼ö¿¡
+		// ì¤‘ì‹¬(0,0)ì„ ê¸°ì¤€ìœ¼ë¡œ ì¢Œìš°/ìƒí•˜ë¥¼ ì ˆë°˜ì”© ì°¢ì–´ì„œ ì½”ì–´ í•¨ìˆ˜ì—
 		T halfW = _width / static_cast<T>(2.0);
 		T halfH = _height / static_cast<T>(2.0);
 
-		// ÁÖÀÇ: LH-¿Ş¼ÕÁÂÇ¥°è ¶ó¸é ZÃà ¹æÇâ ÃÖÀûÈ­°¡ RH¿Í ¾à°£ ´Ù¸¦ ¼ö ÀÖÀ¸³ª, °³³äÀûÀ¸·Ğ µ¿ÀÏ
+		// ì£¼ì˜: LH-ì™¼ì†ì¢Œí‘œê³„ ë¼ë©´ Zì¶• ë°©í–¥ ìµœì í™”ê°€ RHì™€ ì•½ê°„ ë‹¤ë¥¼ ìˆ˜ ìˆìœ¼ë‚˜, ê°œë…ì ìœ¼ë¡  ë™ì¼
 		return CreateOrthographicLH(-halfW, halfW, -halfH, halfH, _near, _far);
 	}
 

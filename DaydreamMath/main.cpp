@@ -7,9 +7,9 @@ using namespace Daydream;
 
 int main()
 {
-	Vector3 scale(2.0f, 2.0f, 2.0f); // 2¹è Å°¿ò
-	Vector3 rotEuler(0.0f, Math::DegreeToRadian(90.0f), 0.0f); // YÃà 90µµ È¸Àü
-	Vector3 trans(10.0f, 0.0f, 0.0f); // XÃàÀ¸·Î 10¸¸Å­ ÀÌµ¿
+	Vector3 scale(2.0f, 2.0f, 2.0f); // 2ë°° í‚¤ì›€
+	Vector3 rotEuler(0.0f, Math::DegreeToRadian(90.0f), 0.0f); // Yì¶• 90ë„ íšŒì „
+	Vector3 trans(10.0f, 0.0f, 0.0f); // Xì¶•ìœ¼ë¡œ 10ë§Œí¼ ì´ë™
 
 	Matrix4x4 S = Matrix4x4::CreateScale(scale);
 	Matrix4x4 R = Matrix4x4::CreateRotation(Quaternion::CreateFromEuler(rotEuler));

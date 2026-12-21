@@ -47,7 +47,7 @@ namespace Daydream
 		template <std::floating_point T>
 		[[nodiscard]] inline T CosDegree(T _degrees)
 		{
-			// ÀÌÀü¿¡ ¸¸µç ÅÛÇÃ¸´ ¹öÀüÀÇ DegreeToRadianÀ» È£Ãâ
+			// ì´ì „ì— ë§Œë“  í…œí”Œë¦¿ ë²„ì „ì˜ DegreeToRadianì„ í˜¸ì¶œ
 			return std::cos(DegreeToRadian<T>(_degrees));
 		}
 

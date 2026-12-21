@@ -17,10 +17,10 @@ namespace Daydream
 
 	inline Vector4 Vector4::Clamp(const Vector& _vector, const Vector& _min, const Vector& _max)
 	{
-		// 1. _vector¿Í _min Áß ´õ 'Å«' °ªÀ» °í¸¥´Ù (ÇÏÇÑ¼± ¹æ¾î)
+		// 1. _vectorì™€ _min ì¤‘ ë” 'í°' ê°’ì„ ê³ ë¥¸ë‹¤ (í•˜í•œì„  ë°©ì–´)
 		SIMDRegister clampedBottom = SIMD::Max(_vector.reg, _min.reg);
 
-		// 2. ±× °á°ú¿Í _max Áß ´õ 'ÀÛÀº' °ªÀ» °í¸¥´Ù (»óÇÑ¼± ¹æ¾î)
+		// 2. ê·¸ ê²°ê³¼ì™€ _max ì¤‘ ë” 'ì‘ì€' ê°’ì„ ê³ ë¥¸ë‹¤ (ìƒí•œì„  ë°©ì–´)
 		SIMDRegister finalResult = SIMD::Min(clampedBottom, _max.reg);
 
 		return Vector(finalResult);
@@ -55,8 +55,8 @@ namespace Daydream
 	{
 		Float32 lenSq = LengthSq();
 
-		// Ä¡¸íÀûÀÎ ¹ö±× ¹æ¾î: ±æÀÌ°¡ 0ÀÌ°Å³ª 0¿¡ ÇÑ¾øÀÌ °¡±î¿ï ¶§ 
-		// ³ª´°¼ÀÀ» ½ÃµµÇÏ¸é NaN(Not a Number)ÀÌ ¹ß»ı
+		// ì¹˜ëª…ì ì¸ ë²„ê·¸ ë°©ì–´: ê¸¸ì´ê°€ 0ì´ê±°ë‚˜ 0ì— í•œì—†ì´ ê°€ê¹Œìš¸ ë•Œ 
+		// ë‚˜ëˆ—ì…ˆì„ ì‹œë„í•˜ë©´ NaN(Not a Number)ì´ ë°œìƒ
 		if (lenSq < 1e-8f)
 		{
 			return Vector4(SIMD::SetZero());
@@ -64,7 +64,7 @@ namespace Daydream
 
 		Float32 len = std::sqrt(lenSq);
 
-		// SIMD ³ª´°¼À ¸í·É¾î ÇÏ³ª·Î x, y, z, w 4°³ÀÇ ¼ººĞÀ» µ¿½Ã¿¡ lenÀ¸·Î ³ª´©±â
+		// SIMD ë‚˜ëˆ—ì…ˆ ëª…ë ¹ì–´ í•˜ë‚˜ë¡œ x, y, z, w 4ê°œì˜ ì„±ë¶„ì„ ë™ì‹œì— lenìœ¼ë¡œ ë‚˜ëˆ„ê¸°
 		return Vector4(SIMD::Div(reg, SIMD::SetVal(len)));
 	}
 

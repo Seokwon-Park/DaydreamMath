@@ -68,7 +68,7 @@ namespace Daydream
 		T* operator[](UInt64 _row) { return mat[_row]; }
 		const T* operator[](UInt64 _row) const { return mat[_row]; }
 
-		//ÀÌ°Å Á» Áö¸®´Âµí ¤§;;
+		//ì´ê±° ì¢€ ì§€ë¦¬ëŠ”ë“¯ ã„·;;
 		Matrix operator*(const Matrix& _other) const
 		{
 			Matrix<4, 4, T> result;
@@ -78,21 +78,21 @@ namespace Daydream
 			SIMDRegister b2 = SIMD::LoadUnaligned(_other.mat[2]);
 			SIMDRegister b3 = SIMD::LoadUnaligned(_other.mat[3]);
 
-			// 2. ¾Õ¿¡ ÀÖ´Â Çà·Ä(*this, Áï A)ÀÇ ÇàÀ» ÇÏ³ª¾¿ ²¨³»¼­ °è»ê
+			// 2. ì•ì— ìˆëŠ” í–‰ë ¬(*this, ì¦‰ A)ì˜ í–‰ì„ í•˜ë‚˜ì”© êº¼ë‚´ì„œ ê³„ì‚°
 			for (UInt64 i = 0; i < 4; ++i)
 			{
 				SIMDRegister rowA = SIMD::LoadUnaligned(mat[i]);
 
-				// res = (A.x, A.x, A.x, A.x) * BÀÇ 0¹ø Çà
+				// res = (A.x, A.x, A.x, A.x) * Bì˜ 0ë²ˆ í–‰
 				SIMDRegister res = SIMD::Mul(SIMD::SplatX(rowA), b0);
 
-				// res += (A.y, A.y, A.y, A.y) * BÀÇ 1¹ø Çà
+				// res += (A.y, A.y, A.y, A.y) * Bì˜ 1ë²ˆ í–‰
 				res = SIMD::MultiplyAdd(SIMD::SplatY(rowA), b1, res);
 
-				// res += (A.z, A.z, A.z, A.z) * BÀÇ 2¹ø Çà
+				// res += (A.z, A.z, A.z, A.z) * Bì˜ 2ë²ˆ í–‰
 				res = SIMD::MultiplyAdd(SIMD::SplatZ(rowA), b2, res);
 
-				// res += (A.w, A.w, A.w, A.w) * BÀÇ 3¹ø Çà
+				// res += (A.w, A.w, A.w, A.w) * Bì˜ 3ë²ˆ í–‰
 				res = SIMD::MultiplyAdd(SIMD::SplatW(rowA), b3, res);
 				SIMD::StoreUnaligned(result.mat[i], res);
 			}

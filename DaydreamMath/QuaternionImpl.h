@@ -31,16 +31,16 @@ namespace Daydream
 		Quat<T> q3 = _quatB;
 		T cosTheta = Dot(_quatA, _quatB);
 
-		// ³»Àû°ªÀÌ À½¼ö¸é 
-		// ¸ñÇ¥ ÄõÅÍ´Ï¾ğÀÇ ºÎÈ£¸¦ ½Ï ´Ù µÚÁı¾î¼­(¹İÀü) °¡±î¿î ±æ·Î À¯µµ
+		// ë‚´ì ê°’ì´ ìŒìˆ˜ë©´ 
+		// ëª©í‘œ ì¿¼í„°ë‹ˆì–¸ì˜ ë¶€í˜¸ë¥¼ ì‹¹ ë‹¤ ë’¤ì§‘ì–´ì„œ(ë°˜ì „) ê°€ê¹Œìš´ ê¸¸ë¡œ ìœ ë„
 		if (cosTheta < static_cast<T>(0.0))
 		{
 			cosTheta = -cosTheta;
 			q3.x = -q3.x; q3.y = -q3.y; q3.z = -q3.z; q3.w = -q3.w;
 		}
 
-		// µÎ È¸Àü°ªÀÌ °ÅÀÇ ¶È°°À» ¶§(cosTheta°¡ 1¿¡ °¡±î¿ï ¶§) acos³ª sin ¿¬»êÀ» ÇÏ¸é 
-		// 0À¸·Î ³ª´©±â ¹ß»ı(NaN). ÀÌ¶§´Â ±×³É 1Â÷¿ø ¼±Çü º¸°£(Lerp)
+		// ë‘ íšŒì „ê°’ì´ ê±°ì˜ ë˜‘ê°™ì„ ë•Œ(cosThetaê°€ 1ì— ê°€ê¹Œìš¸ ë•Œ) acosë‚˜ sin ì—°ì‚°ì„ í•˜ë©´ 
+		// 0ìœ¼ë¡œ ë‚˜ëˆ„ê¸° ë°œìƒ(NaN). ì´ë•ŒëŠ” ê·¸ëƒ¥ 1ì°¨ì› ì„ í˜• ë³´ê°„(Lerp)
 		if (cosTheta > static_cast<T>(0.9999))
 		{
 			Quat<T> result(
@@ -50,7 +50,7 @@ namespace Daydream
 				_quatA.w + _t * (q3.w - _quatA.w)
 			);
 
-			// Lerp¸¦ °ÅÄ¡¸é ±æÀÌ°¡ 1ÀÌ ¾Æ´Ï°Ô µÇ¹Ç·Î ¹«Á¶°Ç ´Ù½Ã Á¤±ÔÈ­(Normalize)
+			// Lerpë¥¼ ê±°ì¹˜ë©´ ê¸¸ì´ê°€ 1ì´ ì•„ë‹ˆê²Œ ë˜ë¯€ë¡œ ë¬´ì¡°ê±´ ë‹¤ì‹œ ì •ê·œí™”(Normalize)
 			T invLen = static_cast<T>(1.0) / std::sqrt(Dot(result, result));
 			result.x *= invLen; result.y *= invLen; result.z *= invLen; result.w *= invLen;
 			return result;
@@ -60,7 +60,7 @@ namespace Daydream
 		T sinTheta = std::sin(angle);
 		T invSinTheta = static_cast<T>(1.0) / sinTheta;
 
-		// µÎ È¸Àü°ª¿¡ °¢°¢ ÁÙ °¡ÁßÄ¡(Weight) °è»ê
+		// ë‘ íšŒì „ê°’ì— ê°ê° ì¤„ ê°€ì¤‘ì¹˜(Weight) ê³„ì‚°
 		T weight1 = std::sin((static_cast<T>(1.0) - _t) * angle) * invSinTheta;
 		T weight2 = std::sin(_t * angle) * invSinTheta;
 
@@ -73,7 +73,7 @@ namespace Daydream
 	}
 
 	//https://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToQuaternion/
-	// ¾Æ¸ô¶û ±×³É ½Ä¸¸ º£²¸
+	// ì•„ëª°ë‘ ê·¸ëƒ¥ ì‹ë§Œ ë² ê»´
 	template <typename T>
 	inline Quat<T> Quat<T>::CreateFromMatrix(const Matrix<4, 4, T>& _matrix)
 	{
@@ -138,26 +138,26 @@ namespace Daydream
 	template <typename T>
 	inline Quat<T> Quat<T>::CreateFromAxis(const Vector<3, T>& _xAxis, const Vector<3, T>& _yAxis, const Vector<3, T>& _zAxis)
 	{
-		// ºó Çà·Ä »ı¼º
+		// ë¹ˆ í–‰ë ¬ ìƒì„±
 		Matrix<4, 4, T> tempMat = Matrix<4, 4, T>::Identity();
 
-		//Çà·Ä¿¡ 3°³ÀÇ Ãà ±×´ë·Î ´ëÀÔ
+		//í–‰ë ¬ì— 3ê°œì˜ ì¶• ê·¸ëŒ€ë¡œ ëŒ€ì…
 		tempMat.mat[0][0] = _xAxis.x; tempMat.mat[0][1] = _xAxis.y; tempMat.mat[0][2] = _xAxis.z;
 		tempMat.mat[1][0] = _yAxis.x; tempMat.mat[1][1] = _yAxis.y; tempMat.mat[1][2] = _yAxis.z;
 		tempMat.mat[2][0] = _zAxis.x; tempMat.mat[2][1] = _zAxis.y; tempMat.mat[2][2] = _zAxis.z;
 
-		// ÇÔ¼ö ½ÇÇà
+		// í•¨ìˆ˜ ì‹¤í–‰
 		return CreateFromMatrix(tempMat);
 	}
 	template<typename T>
 	inline Quat<T> Quat<T>::CreateFromEuler(const Vector<3, T>& _euler)
 	{
-		// 1. °¢µµ¸¦ ¹İÀ¸·Î ³ª´®
+		// 1. ê°ë„ë¥¼ ë°˜ìœ¼ë¡œ ë‚˜ëˆ”
 		T halfPitch = _euler.x * static_cast<T>(0.5);
 		T halfYaw = _euler.y * static_cast<T>(0.5);
 		T halfRoll = _euler.z * static_cast<T>(0.5);
 
-		// 2. sin, cos °ªÀ» ¹Ì¸® ±¸ÇÔ
+		// 2. sin, cos ê°’ì„ ë¯¸ë¦¬ êµ¬í•¨
 		T sp = std::sin(halfPitch);
 		T cp = std::cos(halfPitch);
 		T sy = std::sin(halfYaw);
@@ -165,7 +165,7 @@ namespace Daydream
 		T sr = std::sin(halfRoll);
 		T cr = std::cos(halfRoll);
 
-		// 3. Yaw -> Pitch -> Roll ¼ø¼­·Î °öÇØÁø °á°ú°ª
+		// 3. Yaw -> Pitch -> Roll ìˆœì„œë¡œ ê³±í•´ì§„ ê²°ê³¼ê°’
 		return Quat<T>(
 			sp * cy * cr - cp * sy * sr, // X
 			cp * sy * cr + sp * cy * sr, // Y
@@ -178,13 +178,13 @@ namespace Daydream
 	{
 		Vector<3, T> euler;
 
-		// 1. XÃà È¸Àü (Pitch) °è»ê ¹× Áü¹ú¶ô ¹æ¾î
+		// 1. Xì¶• íšŒì „ (Pitch) ê³„ì‚° ë° ì§ë²Œë½ ë°©ì–´
 		T sinp = static_cast<T>(2.0) * (w * x - y * z);
 
-		// sinp °ªÀÌ 1.0À» ³Ñ¾î°¡¸é (ºÎµ¿¼Ò¼öÁ¡ ¿ÀÂ÷) std::asinÀÌ NaN ¹ß»ı
+		// sinp ê°’ì´ 1.0ì„ ë„˜ì–´ê°€ë©´ (ë¶€ë™ì†Œìˆ˜ì  ì˜¤ì°¨) std::asinì´ NaN ë°œìƒ
 		if (std::abs(sinp) >= static_cast<T>(1.0))
 		{
-			// 90µµ (PI / 2) ·Î °­Á¦ °íÁ¤ÇÏµÇ, ºÎÈ£´Â ¿ø·¡ sinpÀÇ ºÎÈ£
+			// 90ë„ (PI / 2) ë¡œ ê°•ì œ ê³ ì •í•˜ë˜, ë¶€í˜¸ëŠ” ì›ë˜ sinpì˜ ë¶€í˜¸
 			euler.x = std::copysign(static_cast<T>(3.14159265358979323846 / 2.0), sinp);
 		}
 		else
@@ -192,12 +192,12 @@ namespace Daydream
 			euler.x = std::asin(sinp);
 		}
 
-		// 2. YÃà È¸Àü (Yaw)
+		// 2. Yì¶• íšŒì „ (Yaw)
 		T siny_cosp = static_cast<T>(2.0) * (w * y + z * x);
 		T cosy_cosp = static_cast<T>(1.0) - static_cast<T>(2.0) * (x * x + y * y);
 		euler.y = std::atan2(siny_cosp, cosy_cosp);
 
-		// 3. ZÃà È¸Àü (Roll)
+		// 3. Zì¶• íšŒì „ (Roll)
 		T sinr_cosp = static_cast<T>(2.0) * (w * z + x * y);
 		T cosr_cosp = static_cast<T>(1.0) - static_cast<T>(2.0) * (x * x + z * z);
 		euler.z = std::atan2(sinr_cosp, cosr_cosp);

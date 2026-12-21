@@ -3,14 +3,14 @@
 #include "BaseTypes.h"
 
 #if defined(DAYDREAM_FORCE_PURE)
-// »ç¿ëÀÚ°¡ °­Á¦·Î SIMD¸¦ ²°À» ¶§
+// ì‚¬ìš©ìê°€ ê°•ì œë¡œ SIMDë¥¼ ê»ì„ ë•Œ
 #define DAYDREAM_SIMD_NONE
 #elif defined(__x86_64__) || defined(_M_X64)
-// ÀÎÅÚ/AMD È¯°æ
+// ì¸í…”/AMD í™˜ê²½
 #define DAYDREAM_SIMD_SSE
 #include <immintrin.h>
 #elif defined(__aarch64__) || defined(_M_ARM64)
-// ¾ÖÇÃ ½Ç¸®ÄÜ/¸ğ¹ÙÀÏ È¯°æ
+// ì• í”Œ ì‹¤ë¦¬ì½˜/ëª¨ë°”ì¼ í™˜ê²½
 #define DAYDREAM_SIMD_NEON
 #include <arm_neon.h>
 #else
@@ -19,7 +19,7 @@
 
 namespace Daydream
 {
-	// 2. SIMD Å¸ÀÔ Á¤ÀÇ
+	// 2. SIMD íƒ€ì… ì •ì˜
 #if defined(__x86_64__) || defined(_M_X64)
 	using SIMDRegister = __m128;
 #elif defined(__aarch64__) || defined(_M_ARM64)
@@ -31,7 +31,7 @@ namespace Daydream
 	namespace SIMD
 	{
 #if defined(DAYDREAM_SIMD_SSE)
-		// SSE ±¸Çö
+		// SSE êµ¬í˜„
 		inline SIMDRegister SetZero() { return _mm_setzero_ps(); }
 
 		inline SIMDRegister Add(SIMDRegister _a, SIMDRegister _b) { return _mm_add_ps(_a, _b); }
@@ -40,11 +40,11 @@ namespace Daydream
 		inline SIMDRegister SetVal(Float32 _val) { return _mm_set1_ps(_val); }
 		inline SIMDRegister SetVal(Float32 _x, Float32 _y, Float32 _z, Float32 _w) { return _mm_setr_ps(_x, _y, _z, _w); }
 
-		// ³ª´°¼À ¹× ±Ù»ç
+		// ë‚˜ëˆ—ì…ˆ ë° ê·¼ì‚¬
 		inline SIMDRegister Div(SIMDRegister _a, SIMDRegister _b) { return _mm_div_ps(_a, _b); }
 		inline SIMDRegister Rsqrt(SIMDRegister _val) { return _mm_rsqrt_ps(_val); }
 
-		// ºñ±³ ¹× ¼±ÅÃ (Clamp ±¸Çö ½Ã ÇÊ¼ö)
+		// ë¹„êµ ë° ì„ íƒ (Clamp êµ¬í˜„ ì‹œ í•„ìˆ˜)
 		inline SIMDRegister Min(SIMDRegister _a, SIMDRegister _b) { return _mm_min_ps(_a, _b); }
 		inline SIMDRegister Max(SIMDRegister _a, SIMDRegister _b) { return _mm_max_ps(_a, _b); }
 
@@ -52,43 +52,43 @@ namespace Daydream
 		{
 			__m128 cmp = _mm_cmpeq_ps(_a, _b);
 
-			// 2. _mm_movemask_ps: 128ºñÆ® °á°ú¸¦ 4ºñÆ® Á¤¼ö(Int)·Î ¾ĞÃà
-			// 4°³°¡ ¸ğµÎ °°¾Ò´Ù¸é 0b1111 (½ÊÁø¼ö·Î 15, 16Áø¼ö·Î 0xF)
+			// 2. _mm_movemask_ps: 128ë¹„íŠ¸ ê²°ê³¼ë¥¼ 4ë¹„íŠ¸ ì •ìˆ˜(Int)ë¡œ ì••ì¶•
+			// 4ê°œê°€ ëª¨ë‘ ê°™ì•˜ë‹¤ë©´ 0b1111 (ì‹­ì§„ìˆ˜ë¡œ 15, 16ì§„ìˆ˜ë¡œ 0xF)
 			return _mm_movemask_ps(cmp) == 0xF;
 		}
 
 		inline Bool IsNearlyEqual(__m128 _a, __m128 _b, Float32 _epsilon)
 		{
-			// Step 1: »¬¼À (A - B)
+			// Step 1: ëº„ì…ˆ (A - B)
 			__m128 diff = _mm_sub_ps(_a, _b);
 
 			// Step 2: abs
-			// 0x7FFFFFFF (ÀÌÁø¼ö·Î 01111111...) ¸¶½ºÅ© »ı¼º
-			// ÀÌ°Í°ú AND ¿¬»êÀ» ÇÏ¸é ¸Ç ¾ÕÀÇ ºÎÈ£ ºñÆ®°¡ ¹«Á¶°Ç 0(¾ç¼ö)
-			// _mm_castsi128_ps - ´Ù½Ã float4 ÇüÅÂ·Î Ä³½ºÆÃ
+			// 0x7FFFFFFF (ì´ì§„ìˆ˜ë¡œ 01111111...) ë§ˆìŠ¤í¬ ìƒì„±
+			// ì´ê²ƒê³¼ AND ì—°ì‚°ì„ í•˜ë©´ ë§¨ ì•ì˜ ë¶€í˜¸ ë¹„íŠ¸ê°€ ë¬´ì¡°ê±´ 0(ì–‘ìˆ˜)
+			// _mm_castsi128_ps - ë‹¤ì‹œ float4 í˜•íƒœë¡œ ìºìŠ¤íŒ…
 			__m128 absMask = _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF));
 			__m128 absDiff = _mm_and_ps(diff, absMask);
 
-			// Step 3: ¿¦½Ç·Ğ ·¹Áö½ºÅÍ ÁØºñ (4Ä­ ¸ğµÎ ¿¦½Ç·Ğ °ªÀ¸·Î ²Ë Ã¤¿ò)
+			// Step 3: ì—¡ì‹¤ë¡  ë ˆì§€ìŠ¤í„° ì¤€ë¹„ (4ì¹¸ ëª¨ë‘ ì—¡ì‹¤ë¡  ê°’ìœ¼ë¡œ ê½‰ ì±„ì›€)
 			__m128 epsReg = _mm_set1_ps(_epsilon);
 
-			// Step 4: ÀÛ°Å³ª °°Àº°¡? (Compare Less-than or Equal)
-			// absDiff <= epsReg ¸¦ °Ë»çÇÏ¿© ¸ÂÀ¸¸é 0xFFFFFFFF, Æ²¸®¸é 0x0 À» ¹İÈ¯
+			// Step 4: ì‘ê±°ë‚˜ ê°™ì€ê°€? (Compare Less-than or Equal)
+			// absDiff <= epsReg ë¥¼ ê²€ì‚¬í•˜ì—¬ ë§ìœ¼ë©´ 0xFFFFFFFF, í‹€ë¦¬ë©´ 0x0 ì„ ë°˜í™˜
 			__m128 cmp = _mm_cmple_ps(absDiff, epsReg);
 
-			// Step 5: 4°³ÀÇ °á°ú°¡ ¸ğµÎ 0xFFFFFFFF(True) ÀÎÁö ¾ĞÃàÇØ¼­ È®ÀÎ
+			// Step 5: 4ê°œì˜ ê²°ê³¼ê°€ ëª¨ë‘ 0xFFFFFFFF(True) ì¸ì§€ ì••ì¶•í•´ì„œ í™•ì¸
 			return _mm_movemask_ps(cmp) == 0xF;
 		}
 
-		// ³»Àû (SSE 4.1 ÀÌ»ó)
+		// ë‚´ì  (SSE 4.1 ì´ìƒ)
 		inline Float32 Dot(SIMDRegister _a, SIMDRegister _b)
 		{
 			SIMDRegister res = _mm_dp_ps(_a, _b, 0xFF);
 			return _mm_cvtss_f32(res);
 		}
 
-		// µ¥ÀÌÅÍ Àç¹èÄ¡ (¿ÜÀû ±¸Çö ½Ã ÇÊ¼ö)
-		// ¼ÅÇÃÀº ¸ÅÅ©·Î¸¦ »ç¿ëÇØ¾ß ÇÏ¹Ç·Î ÅÛÇÃ¸´À¸·Î °¨½Î´Â °ÍÀÌ ÀÏ¹İÀû
+		// ë°ì´í„° ì¬ë°°ì¹˜ (ì™¸ì  êµ¬í˜„ ì‹œ í•„ìˆ˜)
+		// ì…”í”Œì€ ë§¤í¬ë¡œë¥¼ ì‚¬ìš©í•´ì•¼ í•˜ë¯€ë¡œ í…œí”Œë¦¿ìœ¼ë¡œ ê°ì‹¸ëŠ” ê²ƒì´ ì¼ë°˜ì 
 		template<int X, int Y, int Z, int W>
 		inline SIMDRegister Shuffle(SIMDRegister _a, SIMDRegister _b)
 		{
@@ -101,7 +101,7 @@ namespace Daydream
 			return _mm_shuffle_ps(_a, _a, _MM_SHUFFLE(W, Z, Y, X));
 		}
 
-		// X, Y, Z, W Áß ÇÏ³ª¸¦ 4Ä­¿¡ ¸ğµÎ º¹»ç (Çà·Ä °ö¼À ÇÊ¼öÇ°)
+		// X, Y, Z, W ì¤‘ í•˜ë‚˜ë¥¼ 4ì¹¸ì— ëª¨ë‘ ë³µì‚¬ (í–‰ë ¬ ê³±ì…ˆ í•„ìˆ˜í’ˆ)
 		inline SIMDRegister SplatX(SIMDRegister _a) { return Swizzle<0, 0, 0, 0>(_a); }
 		inline SIMDRegister SplatY(SIMDRegister _a) { return Swizzle<1, 1, 1, 1>(_a); }
 		inline SIMDRegister SplatZ(SIMDRegister _a) { return Swizzle<2, 2, 2, 2>(_a); }
@@ -115,14 +115,14 @@ namespace Daydream
 		inline SIMDRegister LoadAligned(const Float32* _ptr) { return _mm_load_ps(_ptr); }
 		inline void StoreAligned(Float32* _ptr, SIMDRegister _val) { _mm_store_ps(_ptr, _val); }
 
-		// Á¤·ÄµÇÁö ¾ÊÀº ¸Ş¸ğ¸®¿¡¼­ ÀĞ±â/¾²±â (Á¶±İ ´À¸®Áö¸¸ ¾ÈÀü)
+		// ì •ë ¬ë˜ì§€ ì•Šì€ ë©”ëª¨ë¦¬ì—ì„œ ì½ê¸°/ì“°ê¸° (ì¡°ê¸ˆ ëŠë¦¬ì§€ë§Œ ì•ˆì „)
 		inline SIMDRegister LoadUnaligned(const Float32* _ptr) { return _mm_loadu_ps(_ptr); }
 		inline void StoreUnaligned(Float32* _ptr, SIMDRegister _val) { _mm_storeu_ps(_ptr, _val); }
 
 		// result = (_a * _b) + _c
 		inline SIMDRegister MultiplyAdd(SIMDRegister _a, SIMDRegister _b, SIMDRegister _c)
 		{
-#ifdef DAYDREAM_SIMD_FMA // (³ªÁß¿¡ AVX2/FMA Áö¿øÀ» ÄÓ °æ¿ì)
+#ifdef DAYDREAM_SIMD_FMA // (ë‚˜ì¤‘ì— AVX2/FMA ì§€ì›ì„ ì¼¤ ê²½ìš°)
 			return _mm_fmadd_ps(_a, _b, _c);
 #else
 			return Add(Mul(_a, _b), _c);
@@ -137,18 +137,18 @@ namespace Daydream
 		inline SIMDRegister Mul(SIMDRegister _a, SIMDRegister _b) { return vmulq_f32(_a, _b); }
 		inline SIMDRegister SetVal(Float32 _val) { return vdupq_n_f32(_val); }
 
-		// SSEÀÇ _mm_setr_ps¿Í ¿Ïº®È÷ µ¿ÀÏÇÑ ¸Ş¸ğ¸® ¼ø¼­¸¦ º¸ÀåÇÏ·Á¸é ¹è¿­ ·Îµå°¡ °¡Àå ¾ÈÀü
+		// SSEì˜ _mm_setr_psì™€ ì™„ë²½íˆ ë™ì¼í•œ ë©”ëª¨ë¦¬ ìˆœì„œë¥¼ ë³´ì¥í•˜ë ¤ë©´ ë°°ì—´ ë¡œë“œê°€ ê°€ì¥ ì•ˆì „
 		inline SIMDRegister SetVal(Float32 _x, Float32 _y, Float32 _z, Float32 _w)
 		{
 			alignas(16) Float32 data[4] = { _x, _y, _z, _w };
 			return vld1q_f32(data);
 		}
 
-		// 2. ³ª´°¼À ¹× ±Ù»ç
+		// 2. ë‚˜ëˆ—ì…ˆ ë° ê·¼ì‚¬
 		inline SIMDRegister Div(SIMDRegister _a, SIMDRegister _b) { return vdivq_f32(_a, _b); }
 
-		// NEONÀº ¿ªÁ¦°ö±Ù °è»ê ½Ã, ÃßÁ¤Ä¡¸¦ ±¸ÇÏ°í ´ºÅÏ-·¦½¼
-		// 1´Ü°è¸¦ °ÅÃÄ¾ß SSE¿Í ºñ½ÁÇÑ ¼öÁØÀÇ Á¤¹Ğµµ
+		// NEONì€ ì—­ì œê³±ê·¼ ê³„ì‚° ì‹œ, ì¶”ì •ì¹˜ë¥¼ êµ¬í•˜ê³  ë‰´í„´-ë©ìŠ¨
+		// 1ë‹¨ê³„ë¥¼ ê±°ì³ì•¼ SSEì™€ ë¹„ìŠ·í•œ ìˆ˜ì¤€ì˜ ì •ë°€ë„
 		inline SIMDRegister Rsqrt(SIMDRegister _val)
 		{
 			SIMDRegister estimate = vrsqrteq_f32(_val);
@@ -156,27 +156,27 @@ namespace Daydream
 			return estimate;
 		}
 
-		// 3. ºñ±³ ¹× ¼±ÅÃ
+		// 3. ë¹„êµ ë° ì„ íƒ
 		inline SIMDRegister Min(SIMDRegister _a, SIMDRegister _b) { return vminq_f32(_a, _b); }
 		inline SIMDRegister Max(SIMDRegister _a, SIMDRegister _b) { return vmaxq_f32(_a, _b); }
 
 		inline Bool Compare(SIMDRegister _a, SIMDRegister _b)
 		{
-			// 1. ºñ±³ ¿¬»ê: SSE¿Í ¸¶Âù°¡Áö·Î °°À¸¸é 0xFFFFFFFF, ´Ù¸£¸é 0x00000000 
+			// 1. ë¹„êµ ì—°ì‚°: SSEì™€ ë§ˆì°¬ê°€ì§€ë¡œ ê°™ìœ¼ë©´ 0xFFFFFFFF, ë‹¤ë¥´ë©´ 0x00000000 
 			uint32x4_t cmp = vceqq_f32(_a, _b);
 
-			// 2. MovemaskÀÇ ´ëÃ¼Á¦: "¸ğµç °ÍÀÌ 0xFFFFFFFFÀÎ°¡?" ¸¦ °Ë»ç
+			// 2. Movemaskì˜ ëŒ€ì²´ì œ: "ëª¨ë“  ê²ƒì´ 0xFFFFFFFFì¸ê°€?" ë¥¼ ê²€ì‚¬
 			return vminvq_u32(cmp) == 0xFFFFFFFF;
 
 
 			// =======================================================
-			// (vminvq_u32´Â 64ºñÆ® Àü¿ë ¸í·É¾î
+			// (vminvq_u32ëŠ” 64ë¹„íŠ¸ ì „ìš© ëª…ë ¹ì–´
 			// =======================================================
 			/*
-			// 128ºñÆ®(4°³)¸¦ 64ºñÆ®(2°³)¾¿ ÂÉ°³¼­ ºñÆ® AND ¿¬»ê
+			// 128ë¹„íŠ¸(4ê°œ)ë¥¼ 64ë¹„íŠ¸(2ê°œ)ì”© ìª¼ê°œì„œ ë¹„íŠ¸ AND ì—°ì‚°
 			uint32x2_t and_half = vand_u32(vget_low_u32(cmp), vget_high_u32(cmp));
 
-			// ³²Àº 2°³¸¦ °¢°¢ »Ì¾Æ¼­ ÇÑ¹ø ´õ AND ¿¬»ê
+			// ë‚¨ì€ 2ê°œë¥¼ ê°ê° ë½‘ì•„ì„œ í•œë²ˆ ë” AND ì—°ì‚°
 			uint32_t final_mask = vget_lane_u32(and_half, 0) & vget_lane_u32(and_half, 1);
 
 			return final_mask == 0xFFFFFFFF;
@@ -185,32 +185,32 @@ namespace Daydream
 
 		inline Bool IsNearlyEqual(float32x4_t _a, float32x4_t _b, Float32 _epsilon)
 		{
-			// Step 1: »¬¼À (A - B)
+			// Step 1: ëº„ì…ˆ (A - B)
 			float32x4_t diff = vsubq_f32(_a, _b);
 
-			// Step 2: Àı´ë°ª ±¸ÇÏ±â
+			// Step 2: ì ˆëŒ€ê°’ êµ¬í•˜ê¸°
 			float32x4_t absDiff = vabsq_f32(diff);
 
-			// Step 3: ¿¦½Ç·Ğ ·¹Áö½ºÅÍ ÁØºñ (4Ä­ º¹»ç)
+			// Step 3: ì—¡ì‹¤ë¡  ë ˆì§€ìŠ¤í„° ì¤€ë¹„ (4ì¹¸ ë³µì‚¬)
 			float32x4_t epsReg = vdupq_n_f32(_epsilon);
 
-			// Step 4: ÀÛ°Å³ª °°Àº°¡? (Compare Less-than or Equal)
+			// Step 4: ì‘ê±°ë‚˜ ê°™ì€ê°€? (Compare Less-than or Equal)
 			uint32x4_t cmp = vcleq_f32(absDiff, epsReg);
 
-			// °¡Àå ÀÛÀº °ªÀÌ 0xFFFFFFFFÀÎ°¡?
+			// ê°€ì¥ ì‘ì€ ê°’ì´ 0xFFFFFFFFì¸ê°€?
 			return vminvq_u32(cmp) == 0xFFFFFFFF;
 		}
 
-		// 4. ³»Àû (Dot Product)
+		// 4. ë‚´ì  (Dot Product)
 		inline Float32 Dot(SIMDRegister _a, SIMDRegister _b)
 		{
 			SIMDRegister mul = vmulq_f32(_a, _b);
-			// ARMv8(64ºñÆ®) ÃÖ°­ÀÇ ¸í·É¾î: ·¹Áö½ºÅÍ ¾ÈÀÇ 4°³ °ª ÇÑ¹ø¿¡ ´õÇÏ±â
+			// ARMv8(64ë¹„íŠ¸) ìµœê°•ì˜ ëª…ë ¹ì–´: ë ˆì§€ìŠ¤í„° ì•ˆì˜ 4ê°œ ê°’ í•œë²ˆì— ë”í•˜ê¸°
 			return vaddvq_f32(mul);
 		}
 
-		// NEONÀº SSEÀÇ _mm_shuffle_ps °°Àº ±ò²ûÇÑ ¸ÅÅ©·Î ¾øÀ½
-		// »ó¿ë ¿£Áø(¾ğ¸®¾ó µî)Àº Clang/GCCÀÇ ³»Àå ÇÔ¼ö¸¦ »ç¿ëÇÏ´Â °ÍÀ» Ç¥ÁØ
+		// NEONì€ SSEì˜ _mm_shuffle_ps ê°™ì€ ê¹”ë”í•œ ë§¤í¬ë¡œ ì—†ìŒ
+		// ìƒìš© ì—”ì§„(ì–¸ë¦¬ì–¼ ë“±)ì€ Clang/GCCì˜ ë‚´ì¥ í•¨ìˆ˜ë¥¼ ì‚¬ìš©í•˜ëŠ” ê²ƒì„ í‘œì¤€
 		template<int X, int Y, int Z, int W>
 		inline SIMDRegister Shuffle(SIMDRegister _a, SIMDRegister _b)
 		{
@@ -223,13 +223,13 @@ namespace Daydream
 			return __builtin_shufflevector(_a, _a, X, Y, Z, W);
 		}
 
-		// Æ¯Á¤ À§Ä¡ÀÇ °ªÀ» 4Ä­¿¡ ÂÓ »Ñ¸®´Â(Splat) NEON Àü¿ë ¸í·É¾î
+		// íŠ¹ì • ìœ„ì¹˜ì˜ ê°’ì„ 4ì¹¸ì— ì«™ ë¿Œë¦¬ëŠ”(Splat) NEON ì „ìš© ëª…ë ¹ì–´
 		inline SIMDRegister SplatX(SIMDRegister _a) { return vdupq_laneq_f32(_a, 0); }
 		inline SIMDRegister SplatY(SIMDRegister _a) { return vdupq_laneq_f32(_a, 1); }
 		inline SIMDRegister SplatZ(SIMDRegister _a) { return vdupq_laneq_f32(_a, 2); }
 		inline SIMDRegister SplatW(SIMDRegister _a) { return vdupq_laneq_f32(_a, 3); }
 
-		// NEONÀº Float Å¸ÀÔ¿¡ ´ëÇÑ ºñÆ® ¿¬»ê ¸í·É¾î°¡ ¾ø¾î¼­, intÇüÀ¸·Î Ä³½ºÆÃ ÈÄ °è»êÇÏ°í ·Ñ¹é
+		// NEONì€ Float íƒ€ì…ì— ëŒ€í•œ ë¹„íŠ¸ ì—°ì‚° ëª…ë ¹ì–´ê°€ ì—†ì–´ì„œ, intí˜•ìœ¼ë¡œ ìºìŠ¤íŒ… í›„ ê³„ì‚°í•˜ê³  ë¡¤ë°±
 		inline SIMDRegister And(SIMDRegister _a, SIMDRegister _b) {
 			return vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(_a), vreinterpretq_u32_f32(_b)));
 		}
@@ -240,20 +240,20 @@ namespace Daydream
 			return vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32(_a), vreinterpretq_u32_f32(_b)));
 		}
 		inline SIMDRegister AndNot(SIMDRegister _a, SIMDRegister _b) {
-			// SSEÀÇ _mm_andnot_ps(a, b) ´Â (~a) & b
-			// ÇÏÁö¸¸ NEONÀÇ vbicq_u32(x, y) ´Â x & (~y)
-			// µû¶ó¼­ ÆÄ¶ó¹ÌÅÍ ¼ø¼­¸¦ b, a·Î µÚÁı¾îÁà¾ß ¿Ïº®ÇÏ°Ô µ¿ÀÏÇÑ °á°ú
+			// SSEì˜ _mm_andnot_ps(a, b) ëŠ” (~a) & b
+			// í•˜ì§€ë§Œ NEONì˜ vbicq_u32(x, y) ëŠ” x & (~y)
+			// ë”°ë¼ì„œ íŒŒë¼ë¯¸í„° ìˆœì„œë¥¼ b, aë¡œ ë’¤ì§‘ì–´ì¤˜ì•¼ ì™„ë²½í•˜ê²Œ ë™ì¼í•œ ê²°ê³¼
 			return vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(_b), vreinterpretq_u32_f32(_a)));
 		}
 
-		// ¸ğ´ø ARMÀº vld1q_f32 ÀÚÃ¼°¡ Á¤·Ä ¿©ºÎ¸¦ ¾Ë¾Æ¼­ Ã³¸®ÇÏ¹Ç·Î µ¿ÀÏÇÏ°Ô »ç¿ë
+		// ëª¨ë˜ ARMì€ vld1q_f32 ìì²´ê°€ ì •ë ¬ ì—¬ë¶€ë¥¼ ì•Œì•„ì„œ ì²˜ë¦¬í•˜ë¯€ë¡œ ë™ì¼í•˜ê²Œ ì‚¬ìš©
 		inline SIMDRegister LoadAligned(const Float32* _ptr) { return vld1q_f32(_ptr); }
 		inline void StoreAligned(Float32* _ptr, SIMDRegister _val) { vst1q_f32(_ptr, _val); }
 		inline SIMDRegister LoadUnaligned(const Float32* _ptr) { return vld1q_f32(_ptr); }
 		inline void StoreUnaligned(Float32* _ptr, SIMDRegister _val) { vst1q_f32(_ptr, _val); }
 
-		// SSE´Â _mm_fmadd_ps(_a, _b, _c) = (a * b) + c ¼ø¼­Áö¸¸
-		// NEONÀÇ vfmaq_f32(_c, _a, _b) = c + (a * b) ¼ø¼­·Î ÀÎÀÚ¸¦ ¹ŞÀ½
+		// SSEëŠ” _mm_fmadd_ps(_a, _b, _c) = (a * b) + c ìˆœì„œì§€ë§Œ
+		// NEONì˜ vfmaq_f32(_c, _a, _b) = c + (a * b) ìˆœì„œë¡œ ì¸ìë¥¼ ë°›ìŒ
 		inline SIMDRegister MultiplyAdd(SIMDRegister _a, SIMDRegister _b, SIMDRegister _c)
 		{
 			return vfmaq_f32(_c, _a, _b);

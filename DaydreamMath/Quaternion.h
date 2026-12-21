@@ -29,12 +29,12 @@ namespace Daydream
 
 		explicit Quat(Vector3 _eulerAngles)
 		{
-			// 1. °¢µµ¸¦ ¹İÀ¸·Î ³ª´®
+			// 1. ê°ë„ë¥¼ ë°˜ìœ¼ë¡œ ë‚˜ëˆ”
 			T halfPitch = _eulerAngles.x * static_cast<T>(0.5);
 			T halfYaw = _eulerAngles.y * static_cast<T>(0.5);
 			T halfRoll = _eulerAngles.z * static_cast<T>(0.5);
 
-			// 2. sin, cos °ªÀ» ¹Ì¸® ±¸ÇÔ
+			// 2. sin, cos ê°’ì„ ë¯¸ë¦¬ êµ¬í•¨
 			T sp = std::sin(halfPitch);
 			T cp = std::cos(halfPitch);
 			T sy = std::sin(halfYaw);
@@ -80,13 +80,13 @@ namespace Daydream
 		T& operator[](UInt64 _index) { return values[_index]; }
 		const T& operator[](UInt64 _index) const { return values[_index]; }
 
-		// ¾î¶² È¸Àüµµ ÇÏÁö ¾ÊÀº »óÅÂ
+		// ì–´ë–¤ íšŒì „ë„ í•˜ì§€ ì•Šì€ ìƒíƒœ
 		static Quat Identity()
 		{
 			return Quat();
 		}
 
-		// µÎ È¸ÀüÀÌ ¾ó¸¶³ª ºñ½ÁÇÑ°¡
+		// ë‘ íšŒì „ì´ ì–¼ë§ˆë‚˜ ë¹„ìŠ·í•œê°€
 		static T Dot(const Quat& _a, const Quat& _b)
 		{
 			return _a.x * _b.x + _a.y * _b.y + _a.z * _b.z + _a.w * _b.w;
