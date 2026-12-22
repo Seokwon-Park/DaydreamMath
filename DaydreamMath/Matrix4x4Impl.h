@@ -102,7 +102,9 @@ namespace Daydream
 		T det = dot0.x + dot0.y + dot0.z + dot0.w;
 
 		// 역행렬이 존재하지 않는 경우(det == 0) 방어 로직
-		if (std::abs(det) <= static_cast<T>(1e-6))
+		// 스케일이 작으면 det도 작으므로, 더한 항들의 크기에 비해 0에 가까운지를 본다.
+		T detSize = std::abs(dot0.x) + std::abs(dot0.y) + std::abs(dot0.z) + std::abs(dot0.w);
+		if (std::abs(det) <= detSize * Math::GenericEpsilon<T>)
 		{
 			return Matrix<4, 4, T>::Identity(); //실패시 단위행렬 리턴
 		}
@@ -242,12 +244,12 @@ namespace Daydream
 
 		mat[0][0] = static_cast<T>(2.0) / width;
 		mat[1][1] = static_cast<T>(2.0) / height;
-		mat[2][2] = static_cast<T>(2.0) / depth;
+		mat[2][2] = static_cast<T>(1.0) / depth; // 깊이는 CreatePerspectiveLH와 같이 0..1
 
 		// 이동 데이터 4번째 행(Row)으로 이동
 		mat[3][0] = -(_right + _left) / width;
 		mat[3][1] = -(_top + _bottom) / height;
-		mat[3][2] = -(_far + _near) / depth;
+		mat[3][2] = -_near / depth;
 		mat[3][3] = static_cast<T>(1.0);
 
 		return mat;
