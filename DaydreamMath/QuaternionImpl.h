@@ -86,9 +86,9 @@ namespace Daydream
 			T invS = static_cast<T>(1.0) / s;
 
 			return Quat<T>(
-				(_matrix.mat[2][1] - _matrix.mat[1][2]) * invS,
-				(_matrix.mat[0][2] - _matrix.mat[2][0]) * invS,
-				(_matrix.mat[1][0] - _matrix.mat[0][1]) * invS,
+				(_matrix.mat[1][2] - _matrix.mat[2][1]) * invS,
+				(_matrix.mat[2][0] - _matrix.mat[0][2]) * invS,
+				(_matrix.mat[0][1] - _matrix.mat[1][0]) * invS,
 				static_cast<T>(0.25) * s
 			);
 		}
@@ -104,7 +104,7 @@ namespace Daydream
 					static_cast<T>(0.25) * s,
 					(_matrix.mat[0][1] + _matrix.mat[1][0]) * invS,
 					(_matrix.mat[0][2] + _matrix.mat[2][0]) * invS,
-					(_matrix.mat[2][1] - _matrix.mat[1][2]) * invS
+					(_matrix.mat[1][2] - _matrix.mat[2][1]) * invS
 				);
 			}
 			else if (_matrix.mat[1][1] > _matrix.mat[2][2])
@@ -117,7 +117,7 @@ namespace Daydream
 					(_matrix.mat[0][1] + _matrix.mat[1][0]) * invS,
 					static_cast<T>(0.25) * s,
 					(_matrix.mat[1][2] + _matrix.mat[2][1]) * invS,
-					(_matrix.mat[0][2] - _matrix.mat[2][0]) * invS
+					(_matrix.mat[2][0] - _matrix.mat[0][2]) * invS
 				);
 			}
 			else
@@ -130,7 +130,7 @@ namespace Daydream
 					(_matrix.mat[0][2] + _matrix.mat[2][0]) * invS,
 					(_matrix.mat[1][2] + _matrix.mat[2][1]) * invS,
 					static_cast<T>(0.25) * s,
-					(_matrix.mat[1][0] - _matrix.mat[0][1]) * invS
+					(_matrix.mat[0][1] - _matrix.mat[1][0]) * invS
 				);
 			}
 		}
@@ -176,31 +176,22 @@ namespace Daydream
 	template<typename T>
 	inline Vector<3, T> Quat<T>::ToEuler() const
 	{
+		// CreateFromEuler의 역. X -> Y -> Z 순서로 회전한 각도를 돌려준다.
+		// CreateFromEuler의 식을 더하고 빼면 (a = cos(Y/2) + sin(Y/2), b = cos(Y/2) - sin(Y/2))
+		//   w + y = a * cos((X - Z) / 2),  x - z = a * sin((X - Z) / 2)
+		//   w - y = b * cos((X + Z) / 2),  x + z = b * sin((X + Z) / 2)
+		// Y가 ±90도(짐벌락)면 a나 b가 0이 되고, 그때는 X - Z나 X + Z 중 하나만 의미가 있다.
+		const T pi = static_cast<T>(3.14159265358979323846);
+		const T halfDifference = std::atan2(x - z, w + y);
+		const T halfSum = std::atan2(x + z, w - y);
+		const T a = std::hypot(w + y, x - z);
+		const T b = std::hypot(w - y, x + z);
+
+		// 더한 값은 ±360도까지 나오므로 ±180도 안으로 되돌린다.
 		Vector<3, T> euler;
-
-		// 1. X축 회전 (Pitch) 계산 및 짐벌락 방어
-		T sinp = static_cast<T>(2.0) * (w * x - y * z);
-
-		// sinp 값이 1.0을 넘어가면 (부동소수점 오차) std::asin이 NaN 발생
-		if (std::abs(sinp) >= static_cast<T>(1.0))
-		{
-			// 90도 (PI / 2) 로 강제 고정하되, 부호는 원래 sinp의 부호
-			euler.x = std::copysign(static_cast<T>(3.14159265358979323846 / 2.0), sinp);
-		}
-		else
-		{
-			euler.x = std::asin(sinp);
-		}
-
-		// 2. Y축 회전 (Yaw)
-		T siny_cosp = static_cast<T>(2.0) * (w * y + z * x);
-		T cosy_cosp = static_cast<T>(1.0) - static_cast<T>(2.0) * (x * x + y * y);
-		euler.y = std::atan2(siny_cosp, cosy_cosp);
-
-		// 3. Z축 회전 (Roll)
-		T sinr_cosp = static_cast<T>(2.0) * (w * z + x * y);
-		T cosr_cosp = static_cast<T>(1.0) - static_cast<T>(2.0) * (x * x + z * z);
-		euler.z = std::atan2(sinr_cosp, cosr_cosp);
+		euler.x = std::remainder(halfSum + halfDifference, static_cast<T>(2.0) * pi);
+		euler.y = pi / static_cast<T>(2.0) - static_cast<T>(2.0) * std::atan2(b, a);
+		euler.z = std::remainder(halfSum - halfDifference, static_cast<T>(2.0) * pi);
 
 		return euler;
 	}
