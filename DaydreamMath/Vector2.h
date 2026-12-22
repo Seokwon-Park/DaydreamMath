@@ -16,17 +16,17 @@ namespace Daydream
 			T values[2];
 		};
 
-		Vector()
+		constexpr Vector()
 			: x(static_cast<T>(0)), y(static_cast<T>(0))
 		{
 		};
 
-		Vector(T _x, T _y)
+		constexpr Vector(T _x, T _y)
 			: x(_x), y(_y)
 		{
 		};
 
-		Vector(std::initializer_list<T> _values)
+		constexpr Vector(std::initializer_list<T> _values)
 		{
 			assert(_values.size() <= 2 && "initializer list size must be less than or equal to 2");
 
@@ -38,7 +38,7 @@ namespace Daydream
 			if (it != _values.end()) y = *it++;
 		}
 
-		Vector& operator=(std::initializer_list<T> _values)
+		constexpr Vector& operator=(std::initializer_list<T> _values)
 		{
 			assert(_values.size() <= 2 && "initializer list size must be less than or equal to 2");
 
@@ -55,29 +55,29 @@ namespace Daydream
 		T& operator[](UInt64 _index) { return values[_index]; }
 		const T& operator[](UInt64 _index) const { return values[_index]; }
 
-		Vector operator-() const { return Vector(-x, -y); }
-		Vector operator+(const Vector& _other) const { return Vector(x + _other.x, y + _other.y); }
-		Vector operator-(const Vector& _other) const { return Vector(x - _other.x, y - _other.y); }
-		Vector operator*(const Vector& _other) const { return Vector(x * _other.x, y * _other.y); }
-		Vector operator/(const Vector& _other) const { return Vector(x / _other.x, y / _other.y); }
+		constexpr Vector operator-() const { return Vector(-x, -y); }
+		constexpr Vector operator+(const Vector& _other) const { return Vector(x + _other.x, y + _other.y); }
+		constexpr Vector operator-(const Vector& _other) const { return Vector(x - _other.x, y - _other.y); }
+		constexpr Vector operator*(const Vector& _other) const { return Vector(x * _other.x, y * _other.y); }
+		constexpr Vector operator/(const Vector& _other) const { return Vector(x / _other.x, y / _other.y); }
 
-		Vector operator+(T _scalar) const { return Vector(x + _scalar, y + _scalar); }
-		Vector operator-(T _scalar) const { return Vector(x - _scalar, y - _scalar); }
-		Vector operator*(T _scalar) const { return Vector(x * _scalar, y * _scalar); }
-		Vector operator/(T _scalar) const
+		constexpr Vector operator+(T _scalar) const { return Vector(x + _scalar, y + _scalar); }
+		constexpr Vector operator-(T _scalar) const { return Vector(x - _scalar, y - _scalar); }
+		constexpr Vector operator*(T _scalar) const { return Vector(x * _scalar, y * _scalar); }
+		constexpr Vector operator/(T _scalar) const
 		{
 			T inv = static_cast<T>(1.0) / _scalar;
 			return Vector(x * inv, y * inv);
 		}
 
-		Vector& operator+=(const Vector& _other) { x += _other.x; y += _other.y; return *this; }
-		Vector& operator-=(const Vector& _other) { x -= _other.x; y -= _other.y; return *this; }
-		Vector& operator*=(const Vector& _other) { x *= _other.x; y *= _other.y; return *this; }
-		Vector& operator/=(const Vector& _other) { x /= _other.x; y /= _other.y; return *this; }
-		Vector& operator+=(T _scalar) { x += _scalar; y += _scalar; return *this; }
-		Vector& operator-=(T _scalar) { x -= _scalar; y -= _scalar; return *this; }
-		Vector& operator*=(T _scalar) { x *= _scalar; y *= _scalar; return *this; }
-		Vector& operator/=(T _scalar)
+		constexpr Vector& operator+=(const Vector& _other) { x += _other.x; y += _other.y; return *this; }
+		constexpr Vector& operator-=(const Vector& _other) { x -= _other.x; y -= _other.y; return *this; }
+		constexpr Vector& operator*=(const Vector& _other) { x *= _other.x; y *= _other.y; return *this; }
+		constexpr Vector& operator/=(const Vector& _other) { x /= _other.x; y /= _other.y; return *this; }
+		constexpr Vector& operator+=(T _scalar) { x += _scalar; y += _scalar; return *this; }
+		constexpr Vector& operator-=(T _scalar) { x -= _scalar; y -= _scalar; return *this; }
+		constexpr Vector& operator*=(T _scalar) { x *= _scalar; y *= _scalar; return *this; }
+		constexpr Vector& operator/=(T _scalar)
 		{
 			T inv = static_cast<T>(1.0) / _scalar;
 			x *= inv;
@@ -85,8 +85,8 @@ namespace Daydream
 			return *this;
 		}
 
-		bool operator==(const Vector& _other) const { return x == _other.x && y == _other.y; }
-		bool operator!=(const Vector& _other) const { return !(*this == _other); }
+		constexpr bool operator==(const Vector& _other) const { return x == _other.x && y == _other.y; }
+		constexpr bool operator!=(const Vector& _other) const { return !(*this == _other); }
 
 		[[nodiscard]] static Vector Min(const Vector& _a, const Vector& _b);
 		[[nodiscard]] static Vector Max(const Vector& _a, const Vector& _b);
@@ -110,25 +110,25 @@ namespace Daydream
 
 
 	template<typename T>
-	inline Vector<2, T> operator+(T _scalar, const Vector<2, T>& _vector)
+	constexpr Vector<2, T> operator+(T _scalar, const Vector<2, T>& _vector)
 	{
 		return _vector + _scalar;
 	}
 
 	template<typename T>
-	inline Vector<2, T> operator-(T _scalar, const Vector<2, T>& _vector)
+	constexpr Vector<2, T> operator-(T _scalar, const Vector<2, T>& _vector)
 	{
 		return Vector<2, T>(_scalar - _vector.x, _scalar - _vector.y);
 	}
 
 	template<typename T>
-	inline Vector<2, T> operator*(T _scalar, const Vector<2, T>& _vector)
+	constexpr Vector<2, T> operator*(T _scalar, const Vector<2, T>& _vector)
 	{
 		return _vector * _scalar;
 	}
 
 	template<typename T>
-	inline Vector<2, T> operator/(T _scalar, const Vector<2, T>& _vector)
+	constexpr Vector<2, T> operator/(T _scalar, const Vector<2, T>& _vector)
 	{
 		return Vector<2, T>(_scalar / _vector.x, _scalar / _vector.y);
 	}
