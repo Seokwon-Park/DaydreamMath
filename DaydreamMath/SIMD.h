@@ -20,9 +20,9 @@
 namespace Daydream
 {
 	// 2. SIMD 타입 정의
-#if defined(__x86_64__) || defined(_M_X64)
+#if defined(DAYDREAM_SIMD_SSE)
 	using SIMDRegister = __m128;
-#elif defined(__aarch64__) || defined(_M_ARM64)
+#elif defined(DAYDREAM_SIMD_NEON)
 	using SIMDRegister = float32x4_t;
 #else
 	struct alignas(16) SIMDRegister { float v[4]; };
@@ -214,7 +214,8 @@ namespace Daydream
 		template<int X, int Y, int Z, int W>
 		inline SIMDRegister Shuffle(SIMDRegister _a, SIMDRegister _b)
 		{
-			return __builtin_shufflevector(_a, _b, X, Y, Z, W + 4);
+			// 인덱스 0~3은 _a, 4~7은 _b. _mm_shuffle_ps처럼 앞의 두 칸은 _a, 뒤의 두 칸은 _b에서 가져온다
+			return __builtin_shufflevector(_a, _b, X, Y, Z + 4, W + 4);
 		}
 
 		template<int X, int Y, int Z, int W>
@@ -260,6 +261,101 @@ namespace Daydream
 		}
 
 #elif defined(DAYDREAM_SIMD_NONE)
+		// SIMD 명령어 없이 SSE 구현과 같은 결과를 내는 순수 C++ 구현
+		namespace Detail
+		{
+			// 네 칸에 같은 연산을 적용
+			template<typename Func>
+			inline SIMDRegister Map(SIMDRegister _a, SIMDRegister _b, Func _func)
+			{
+				return { { _func(_a.v[0], _b.v[0]), _func(_a.v[1], _b.v[1]), _func(_a.v[2], _b.v[2]), _func(_a.v[3], _b.v[3]) } };
+			}
+
+			// 네 칸을 정수 비트로 보고 같은 연산을 적용
+			template<typename Func>
+			inline SIMDRegister MapBits(SIMDRegister _a, SIMDRegister _b, Func _func)
+			{
+				return Map(_a, _b, [_func](Float32 _x, Float32 _y)
+					{
+						return std::bit_cast<Float32>(static_cast<UInt32>(_func(std::bit_cast<UInt32>(_x), std::bit_cast<UInt32>(_y))));
+					});
+			}
+		}
+
+		inline SIMDRegister SetVal(Float32 _x, Float32 _y, Float32 _z, Float32 _w) { return { { _x, _y, _z, _w } }; }
+		inline SIMDRegister SetVal(Float32 _val) { return SetVal(_val, _val, _val, _val); }
+		inline SIMDRegister SetZero() { return SetVal(0.0f); }
+
+		inline SIMDRegister Add(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x + _y; }); }
+		inline SIMDRegister Sub(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x - _y; }); }
+		inline SIMDRegister Mul(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x * _y; }); }
+		inline SIMDRegister Div(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x / _y; }); }
+
+		// SSE는 근사값이지만 여기서는 정확한 값을 계산
+		inline SIMDRegister Rsqrt(SIMDRegister _val)
+		{
+			return SetVal(1.0f / std::sqrt(_val.v[0]), 1.0f / std::sqrt(_val.v[1]), 1.0f / std::sqrt(_val.v[2]), 1.0f / std::sqrt(_val.v[3]));
+		}
+
+		// 둘 중 하나가 NaN이면 _b를 반환 (_mm_min_ps, _mm_max_ps와 같은 규칙)
+		inline SIMDRegister Min(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x < _y ? _x : _y; }); }
+		inline SIMDRegister Max(SIMDRegister _a, SIMDRegister _b) { return Detail::Map(_a, _b, [](Float32 _x, Float32 _y) { return _x > _y ? _x : _y; }); }
+
+		inline Bool Compare(SIMDRegister _a, SIMDRegister _b)
+		{
+			return _a.v[0] == _b.v[0] && _a.v[1] == _b.v[1] && _a.v[2] == _b.v[2] && _a.v[3] == _b.v[3];
+		}
+
+		inline Bool IsNearlyEqual(SIMDRegister _a, SIMDRegister _b, Float32 _epsilon)
+		{
+			SIMDRegister diff = Sub(_a, _b);
+			return std::fabs(diff.v[0]) <= _epsilon && std::fabs(diff.v[1]) <= _epsilon
+				&& std::fabs(diff.v[2]) <= _epsilon && std::fabs(diff.v[3]) <= _epsilon;
+		}
+
+		inline Float32 Dot(SIMDRegister _a, SIMDRegister _b)
+		{
+			// _mm_dp_ps와 같은 순서로 더해야 반올림 결과도 같다
+			SIMDRegister mul = Mul(_a, _b);
+			return (mul.v[0] + mul.v[1]) + (mul.v[2] + mul.v[3]);
+		}
+
+		// 앞의 두 칸은 _a에서, 뒤의 두 칸은 _b에서 가져온다
+		template<int X, int Y, int Z, int W>
+		inline SIMDRegister Shuffle(SIMDRegister _a, SIMDRegister _b)
+		{
+			return SetVal(_a.v[X], _a.v[Y], _b.v[Z], _b.v[W]);
+		}
+
+		template<int X, int Y, int Z, int W>
+		inline SIMDRegister Swizzle(SIMDRegister _a)
+		{
+			return SetVal(_a.v[X], _a.v[Y], _a.v[Z], _a.v[W]);
+		}
+
+		inline SIMDRegister SplatX(SIMDRegister _a) { return SetVal(_a.v[0]); }
+		inline SIMDRegister SplatY(SIMDRegister _a) { return SetVal(_a.v[1]); }
+		inline SIMDRegister SplatZ(SIMDRegister _a) { return SetVal(_a.v[2]); }
+		inline SIMDRegister SplatW(SIMDRegister _a) { return SetVal(_a.v[3]); }
+
+		inline SIMDRegister And(SIMDRegister _a, SIMDRegister _b) { return Detail::MapBits(_a, _b, [](UInt32 _x, UInt32 _y) { return _x & _y; }); }
+		inline SIMDRegister Or(SIMDRegister _a, SIMDRegister _b) { return Detail::MapBits(_a, _b, [](UInt32 _x, UInt32 _y) { return _x | _y; }); }
+		inline SIMDRegister Xor(SIMDRegister _a, SIMDRegister _b) { return Detail::MapBits(_a, _b, [](UInt32 _x, UInt32 _y) { return _x ^ _y; }); }
+		inline SIMDRegister AndNot(SIMDRegister _a, SIMDRegister _b) { return Detail::MapBits(_a, _b, [](UInt32 _x, UInt32 _y) { return ~_x & _y; }); } // ~a & b
+
+		inline SIMDRegister LoadUnaligned(const Float32* _ptr) { return SetVal(_ptr[0], _ptr[1], _ptr[2], _ptr[3]); }
+		inline void StoreUnaligned(Float32* _ptr, SIMDRegister _val)
+		{
+			_ptr[0] = _val.v[0];
+			_ptr[1] = _val.v[1];
+			_ptr[2] = _val.v[2];
+			_ptr[3] = _val.v[3];
+		}
+		inline SIMDRegister LoadAligned(const Float32* _ptr) { return LoadUnaligned(_ptr); }
+		inline void StoreAligned(Float32* _ptr, SIMDRegister _val) { StoreUnaligned(_ptr, _val); }
+
+		// result = (_a * _b) + _c
+		inline SIMDRegister MultiplyAdd(SIMDRegister _a, SIMDRegister _b, SIMDRegister _c) { return Add(Mul(_a, _b), _c); }
 
 #endif
 	}
