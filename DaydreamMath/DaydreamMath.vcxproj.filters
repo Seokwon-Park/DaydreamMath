@@ -4,6 +4,8 @@
     <ClInclude Include="BaseTypes.h" />
     <ClInclude Include="DaydreamMath.h" />
     <ClInclude Include="Vector3.h" />
+    <ClInclude Include="Matrix3x3.h" />
+    <ClInclude Include="Matrix3x3Impl.h" />
     <ClInclude Include="Matrix4x4.h" />
     <ClInclude Include="Vector4.h" />
     <ClInclude Include="Fwd.h" />

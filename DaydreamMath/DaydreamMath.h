@@ -2,6 +2,8 @@
 
 #include "Fwd.h"
 #include "Math.h" 
+#include "Matrix3x3.h"
+#include "Matrix3x3Impl.h"
 #include "Matrix4x4.h"
 #include "Matrix4x4Impl.h"
 #include "Quaternion.h"

@@ -24,4 +24,5 @@ namespace Daydream
 	using Vector4I = Vector<4, Int32>;
 
 	using Matrix4x4 = Matrix<4, 4, Float32>;
+	using Matrix3x3 = Matrix<3, 3, Float32>;
 }
